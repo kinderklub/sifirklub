@@ -9387,7 +9387,23 @@ function ShadowRealmWorldGame({ child, language, soundEnabled, onFinish, onExit,
    MAIN APPLICATION SHELL (Firebase Cloud Sync Across Devices!)
    ========================================================================= */
 function SifirKlubMain() {
-  const [familyCode, setFamilyCode] = useState('');
+  const [familyCode, setFamilyCode] = useState(() => {
+    try {
+      return typeof window !== 'undefined' && window.localStorage
+        ? String(window.localStorage.getItem('sifir_klub_family_code') || '').trim().toUpperCase().slice(0, 64)
+        : '';
+    } catch (e) {
+      return '';
+    }
+  });
+  useEffect(() => {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        if (familyCode) window.localStorage.setItem('sifir_klub_family_code', familyCode);
+        else window.localStorage.removeItem('sifir_klub_family_code');
+      }
+    } catch (e) {}
+  }, [familyCode]);
   const [user, setUser] = useState(null);
   const [cloudStatus, setCloudStatus] = useState('connecting');
   const [codeDraft, setCodeDraft] = useState('');
